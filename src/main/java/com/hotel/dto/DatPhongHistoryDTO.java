@@ -19,6 +19,8 @@ public class DatPhongHistoryDTO {
     private BigDecimal tongTien;
     private BigDecimal tienPhong;
     private BigDecimal tienDichVu;
+    private BigDecimal daThanhToan;
+    private BigDecimal conLai;
     private List<String> soPhong = new ArrayList<>();
     private List<ThanhToanHistoryDTO> lichSuThanhToan = new ArrayList<>();
 
@@ -100,6 +102,22 @@ public class DatPhongHistoryDTO {
 
     public void setTienDichVu(BigDecimal tienDichVu) {
         this.tienDichVu = tienDichVu;
+    }
+
+    public BigDecimal getDaThanhToan() {
+        return daThanhToan;
+    }
+
+    public void setDaThanhToan(BigDecimal daThanhToan) {
+        this.daThanhToan = daThanhToan;
+    }
+
+    public BigDecimal getConLai() {
+        return conLai;
+    }
+
+    public void setConLai(BigDecimal conLai) {
+        this.conLai = conLai;
     }
 
     public List<String> getSoPhong() {

@@ -39,6 +39,8 @@
                     <th>Tiền phòng</th>
                     <th>Tiền dịch vụ</th>
                     <th>Tổng tiền</th>
+                    <th>Đã thanh toán</th>
+                    <th>Còn lại</th>
                     <th>Trạng thái</th>
                     <th>Lịch sử thanh toán</th>
                     <th class="text-end">Thao tác</th>
@@ -60,6 +62,8 @@
                     <td th:text="${#numbers.formatDecimal(don.tienPhong, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
                     <td th:text="${#numbers.formatDecimal(don.tienDichVu, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
                     <td class="text-danger fw-semibold" th:text="${#numbers.formatDecimal(don.tongTien, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    <td class="text-success fw-semibold" th:text="${#numbers.formatDecimal(don.daThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
+                    <td class="text-warning fw-semibold" th:text="${#numbers.formatDecimal(don.conLai, 0, 'COMMA', 0, 'POINT')} + ' đ'"></td>
                     <td>
                         <span class="badge" 
                               th:classappend="${don.trangThai == 'CHO_XAC_NHAN' ? 'bg-warning text-dark' : (don.trangThai == 'DA_HUY' ? 'bg-secondary' : (don.trangThai == 'DA_TRA_PHONG' ? 'bg-dark' : 'bg-success'))}" 

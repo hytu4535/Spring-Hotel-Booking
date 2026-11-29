@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.Optional;
 import java.util.Comparator;
+import java.math.BigDecimal;
 
 @Service
 public class KhachHangService {
@@ -275,7 +276,8 @@ public class KhachHangService {
                 .map(ct -> ct.getPhong().getSoPhong())
                 .distinct()
                 .collect(Collectors.toList()));
-        dto.setLichSuThanhToan(thanhToanRepository.findByDatPhong_MaDp(item.getMaDp()).stream()
+        List<ThanhToan> payments = thanhToanRepository.findByDatPhong_MaDp(item.getMaDp());
+        dto.setLichSuThanhToan(payments.stream()
                 .sorted(Comparator.comparing(
                         ThanhToan::getNgayThanhToan,
                         Comparator.nullsLast(Comparator.reverseOrder())))
@@ -289,6 +291,15 @@ public class KhachHangService {
                     return paymentDTO;
                 })
                 .collect(Collectors.toList()));
+        BigDecimal paidAmount = payments.stream()
+                .filter(payment -> payment.getSoTien() != null)
+                .map(payment -> "HOAN_TIEN".equals(payment.getLoaiThanhToan())
+                        ? payment.getSoTien().negate() : payment.getSoTien())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        dto.setDaThanhToan(paidAmount.max(BigDecimal.ZERO));
+        dto.setConLai(item.getTongTien() == null
+                ? BigDecimal.ZERO
+                : item.getTongTien().subtract(paidAmount).max(BigDecimal.ZERO));
         return dto;
     }
 
