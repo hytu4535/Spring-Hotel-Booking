@@ -34,3 +34,6 @@ build/
 
 # Local credentials
 src/main/resources/application-local.yml
+
+.application.properties
+.db.properties
