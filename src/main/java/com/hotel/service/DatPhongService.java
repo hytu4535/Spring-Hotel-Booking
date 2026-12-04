@@ -196,6 +196,7 @@ public class DatPhongService {
         if (existingKh.isPresent()) {
 
             KhachHang existing = existingKh.get();
+            boolean customerUpdated = false;
 
             if (khachHang.getMaTk() != null
                     && existing.getMaTk() != null
@@ -210,6 +211,19 @@ public class DatPhongService {
                     && existing.getMaTk() == null) {
 
                 existing.setMaTk(khachHang.getMaTk());
+                customerUpdated = true;
+            }
+            if ((existing.getCccd() == null || existing.getCccd().isBlank())
+                    && khachHang.getCccd() != null && !khachHang.getCccd().isBlank()) {
+                existing.setCccd(khachHang.getCccd());
+                customerUpdated = true;
+            }
+            if ((existing.getDiaChi() == null || existing.getDiaChi().isBlank())
+                    && khachHang.getDiaChi() != null && !khachHang.getDiaChi().isBlank()) {
+                existing.setDiaChi(khachHang.getDiaChi());
+                customerUpdated = true;
+            }
+            if (customerUpdated) {
                 existing = khachHangRepository.save(existing);
             }
 

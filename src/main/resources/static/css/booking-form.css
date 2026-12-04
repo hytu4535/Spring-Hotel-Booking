@@ -157,7 +157,7 @@
     display: none;
 }
 
-.booking-input-wrapper:has(.form-control:invalid) + .booking-validation-message {
+.booking-input-wrapper:has(.form-control:user-invalid) + .booking-validation-message {
     display: block;
 }
 

@@ -187,6 +187,7 @@
 
                                 <label for="cccd" class="form-label">
                                     Căn cước công dân
+                                    <span class="text-danger">*</span>
                                 </label>
 
                                 <div class="booking-input-wrapper">
@@ -200,9 +201,14 @@
                                             class="form-control"
                                             th:value="${cccd}"
                                             placeholder="Nhập số CCCD"
-                                            autocomplete="off">
+                                            autocomplete="off"
+                                            pattern="^([0-9]{12})$"
+                                            maxlength="12"
+                                            title="CCCD bắt buộc 12 chữ số."
+                                            required>
 
                                 </div>
+                                <div class="booking-validation-message text-danger small mt-1">CCCD bắt buộc và phải gồm 9 hoặc 12 chữ số.</div>
 
                             </div>
 

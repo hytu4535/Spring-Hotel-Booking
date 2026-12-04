@@ -15,6 +15,7 @@ import com.hotel.service.ThanhToanService;
 import com.hotel.util.DateUtil;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.web.bind.WebDataBinder;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import org.slf4j.Logger;
@@ -44,6 +45,11 @@ public class GuestBookingController {
         this.dichVuService = dichVuService;
         this.thanhToanService = thanhToanService;
         this.khachHangService = khachHangService;
+    }
+
+    @InitBinder("khachHang")
+    public void restrictBookingCustomerBinding(WebDataBinder binder) {
+        binder.setAllowedFields("hoTen", "email", "soDienThoai", "cccd", "diaChi");
     }
 
     // ================= XỬ LÝ GIỎ HÀNG =================
@@ -143,17 +149,15 @@ public class GuestBookingController {
             return "redirect:/tim-phong";
         }
 
-        // Nếu là Customer đã login, tự điền thông tin
         TaiKhoan currentUser = (TaiKhoan) session.getAttribute("currentUser");
         if (currentUser != null && "CUSTOMER".equals(currentUser.getVaiTro())) {
-            model.addAttribute("hoTen", currentUser.getHoTen());
-            model.addAttribute("email", currentUser.getEmail());
-            model.addAttribute("soDienThoai", currentUser.getSoDienThoai());
             KhachHang profile = khachHangService.getForAccount(currentUser.getMaTk());
-            if (profile != null) {
-                model.addAttribute("cccd", profile.getCccd());
-                model.addAttribute("diaChi", profile.getDiaChi());
-            }
+            model.addAttribute("hoTen", firstNonBlank(profile == null ? null : profile.getHoTen(), currentUser.getHoTen()));
+            model.addAttribute("email", firstNonBlank(profile == null ? null : profile.getEmail(), currentUser.getEmail()));
+            model.addAttribute("soDienThoai", firstNonBlank(
+                    profile == null ? null : profile.getSoDienThoai(), currentUser.getSoDienThoai()));
+            model.addAttribute("cccd", profile == null ? null : profile.getCccd());
+            model.addAttribute("diaChi", profile == null ? null : profile.getDiaChi());
         }
         return "guest/dat-phong";
     }
@@ -162,7 +166,7 @@ public class GuestBookingController {
     public String submitBooking(HttpSession session,
             @ModelAttribute KhachHang khachHang,
             @RequestParam(required = false) String ghiChu,
-            RedirectAttributes redirectAttributes) {
+            Model model) {
         GioHang cart = getCart(session);
         if (cart.getItems().isEmpty())
             return "redirect:/tim-phong";
@@ -172,11 +176,12 @@ public class GuestBookingController {
             if (currentUser != null && "CUSTOMER".equals(currentUser.getVaiTro())) {
                 khachHang.setMaTk(currentUser.getMaTk());
                 KhachHang profile = khachHangService.getForAccount(currentUser.getMaTk());
-                khachHang.setHoTen(currentUser.getHoTen());
-                khachHang.setEmail(currentUser.getEmail());
-                khachHang.setSoDienThoai(currentUser.getSoDienThoai());
-                khachHang.setCccd(profile == null ? null : profile.getCccd());
-                khachHang.setDiaChi(profile == null ? null : profile.getDiaChi());
+                khachHang.setHoTen(firstNonBlank(profile == null ? null : profile.getHoTen(), currentUser.getHoTen()));
+                khachHang.setEmail(firstNonBlank(profile == null ? null : profile.getEmail(), currentUser.getEmail()));
+                khachHang.setSoDienThoai(firstNonBlank(
+                        profile == null ? null : profile.getSoDienThoai(), currentUser.getSoDienThoai()));
+                khachHang.setCccd(firstNonBlank(profile == null ? null : profile.getCccd(), khachHang.getCccd()));
+                khachHang.setDiaChi(firstNonBlank(profile == null ? null : profile.getDiaChi(), khachHang.getDiaChi()));
             }
             validateBookingCustomer(khachHang);
             if (ghiChu != null && ghiChu.length() > 255) {
@@ -207,16 +212,13 @@ public class GuestBookingController {
 
             return "redirect:/dat-phong-thanh-cong";
         } catch (IllegalStateException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/dat-phong";
+            return renderBookingForm(model, khachHang, ghiChu, e.getMessage());
         } catch (IllegalArgumentException e) {
-            redirectAttributes.addFlashAttribute("error", e.getMessage());
-            return "redirect:/dat-phong";
+            return renderBookingForm(model, khachHang, ghiChu, e.getMessage());
         } catch (RuntimeException e) {
             log.error("Không thể tạo đơn đặt phòng", e);
-            redirectAttributes.addFlashAttribute("error",
+            return renderBookingForm(model, khachHang, ghiChu,
                     "Không thể hoàn tất đặt phòng lúc này. Vui lòng kiểm tra thông tin và thử lại.");
-            return "redirect:/dat-phong";
         }
     }
 
@@ -234,13 +236,33 @@ public class GuestBookingController {
         if (soDienThoai.isEmpty() || !soDienThoai.matches(PHONE_REGEX)) {
             throw new IllegalArgumentException("Số điện thoại bắt buộc, gồm 10 chữ số và bắt đầu bằng 0.");
         }
+        String cccd = trim(khachHang.getCccd());
+        if (!cccd.matches("^([0-9]{9}|[0-9]{12})$")) {
+            throw new IllegalArgumentException("CCCD bắt buộc và phải gồm 9 hoặc 12 chữ số.");
+        }
         if (diaChi.isEmpty() || diaChi.length() > 255) {
             throw new IllegalArgumentException("Địa chỉ bắt buộc và không được vượt quá 255 ký tự.");
         }
         khachHang.setHoTen(hoTen);
         khachHang.setEmail(email);
         khachHang.setSoDienThoai(soDienThoai);
+        khachHang.setCccd(cccd);
         khachHang.setDiaChi(diaChi);
+    }
+
+    private String renderBookingForm(Model model, KhachHang khachHang, String ghiChu, String error) {
+        model.addAttribute("error", error);
+        model.addAttribute("hoTen", khachHang.getHoTen());
+        model.addAttribute("email", khachHang.getEmail());
+        model.addAttribute("soDienThoai", khachHang.getSoDienThoai());
+        model.addAttribute("cccd", khachHang.getCccd());
+        model.addAttribute("diaChi", khachHang.getDiaChi());
+        model.addAttribute("ghiChu", ghiChu);
+        return "guest/dat-phong";
+    }
+
+    private String firstNonBlank(String preferred, String fallback) {
+        return preferred == null || preferred.isBlank() ? fallback : preferred;
     }
 
     private String trim(String value) {
