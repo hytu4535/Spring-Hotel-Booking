@@ -8,7 +8,7 @@ import com.hotel.model.DichVu;
 import com.hotel.model.TaiKhoan;
 import com.hotel.repository.DatDichVuRepository;
 import com.hotel.repository.DatPhongRepository;
-import com.hotel.repository.DichVuRepository;
+import com.hotel.repository .DichVuRepository;
 import com.hotel.repository.TaiKhoanRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;

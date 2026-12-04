@@ -586,7 +586,7 @@ h6,
 }
 
 .booking-history-table {
-    min-width: 1600px;
+    min-width: 900px;
     border-collapse: separate;
     border-spacing: 0;
 }
@@ -779,6 +779,30 @@ h6,
 
 /* CANCEL BUTTON */
 
+.btn-history-details {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    margin-right: 5px;
+    color: var(--brand-deep, #2c2621);
+    background: transparent;
+    border: 1px solid #d8d0c3;
+    border-radius: 6px;
+    transition: .25s;
+}
+
+.btn-history-details:hover {
+    color: #fff;
+    background: var(--brand-deep, #2c2621);
+    border-color: var(--brand-deep, #2c2621);
+}
+
+.booking-history-table form {
+    display: inline-block;
+}
+
 .btn-history-cancel {
     display: inline-flex;
     align-items: center;
@@ -805,6 +829,33 @@ h6,
     color: #a19b92;
     white-space: nowrap;
     font-size: 11px;
+}
+
+.history-detail-item {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    height: 100%;
+    padding: 12px 14px;
+    background: #fcfaf6;
+    border: 1px solid #eee9e0;
+    border-radius: 6px;
+}
+
+.history-detail-item span {
+    color: var(--text-muted, #6e6b66);
+    font-size: 12px;
+}
+
+.history-detail-item strong {
+    color: var(--text-main, #262626);
+    font-size: 14px;
+}
+
+.history-detail-heading {
+    margin-bottom: 12px;
+    color: var(--brand-deep, #2c2621);
+    font-weight: 700;
 }
 
 /* EMPTY STATE */

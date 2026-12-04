@@ -69,16 +69,11 @@
                     <thead>
                     <tr>
                         <th>Mã đơn</th>
-                        <th>Ngày đặt</th>
                         <th>Nhận - trả phòng</th>
                         <th>Phòng</th>
-                        <th>Tiền phòng</th>
-                        <th>Dịch vụ</th>
                         <th>Tổng tiền</th>
-                        <th>Đã thanh toán</th>
                         <th>Còn lại</th>
                         <th>Trạng thái</th>
-                        <th>Lịch sử thanh toán</th>
                         <th class="text-center">Thao tác</th>
                     </tr>
                     </thead>
@@ -91,17 +86,6 @@
                         <td>
                             <span class="history-code"
                                   th:text="${don.maTraCuu}">
-                            </span>
-                        </td>
-
-                        <!-- NGÀY ĐẶT -->
-                        <td>
-                            <span class="history-date"
-                                  th:text="${#dates.format(don.ngayDat, 'dd/MM/yyyy')}">
-                            </span>
-
-                            <span class="history-time"
-                                  th:text="${#dates.format(don.ngayDat, 'HH:mm')}">
                             </span>
                         </td>
 
@@ -128,24 +112,9 @@
                             </div>
                         </td>
 
-                        <!-- TIỀN PHÒNG -->
-                        <td class="history-money"
-                            th:text="${#numbers.formatDecimal(don.tienPhong, 0, 'COMMA', 0, 'POINT')} + ' đ'">
-                        </td>
-
-                        <!-- TIỀN DỊCH VỤ -->
-                        <td class="history-money"
-                            th:text="${#numbers.formatDecimal(don.tienDichVu, 0, 'COMMA', 0, 'POINT')} + ' đ'">
-                        </td>
-
                         <!-- TỔNG TIỀN -->
                         <td class="history-money history-total"
                             th:text="${#numbers.formatDecimal(don.tongTien, 0, 'COMMA', 0, 'POINT')} + ' đ'">
-                        </td>
-
-                        <!-- ĐÃ THANH TOÁN -->
-                        <td class="history-money history-paid"
-                            th:text="${#numbers.formatDecimal(don.daThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'">
                         </td>
 
                         <!-- CÒN LẠI -->
@@ -169,51 +138,16 @@
                             </span>
                         </td>
 
-                        <!-- LỊCH SỬ THANH TOÁN -->
-                        <td>
-
-                            <div class="history-payment-empty"
-                                 th:if="${#lists.isEmpty(don.lichSuThanhToan)}">
-
-                                <i class="bi bi-receipt"></i>
-                                Chưa có giao dịch
-                            </div>
-
-                            <div th:each="payment : ${don.lichSuThanhToan}"
-                                 class="history-payment-item">
-
-                                <strong class="payment-type"
-                                        th:text="${payment.loaiThanhToan == 'DAT_COC'
-                                          ? 'Đặt cọc'
-                                          : (payment.loaiThanhToan == 'HOAN_TIEN'
-                                          ? 'Hoàn tiền'
-                                          : 'Thanh toán đủ')}">
-                                </strong>
-
-                                <span th:if="${payment.ngayThanhToan != null}"
-                                      class="payment-date"
-                                      th:text="${#dates.format(payment.ngayThanhToan, 'dd/MM/yyyy HH:mm')}">
-                                </span>
-
-                                <span class="payment-method"
-                                      th:text="${payment.phuongThuc}">
-                                </span>
-
-                                <span th:if="${payment.maGiaoDich != null and !#strings.isEmpty(payment.maGiaoDich)}"
-                                      class="payment-code"
-                                      th:text="'Mã GD: ' + payment.maGiaoDich">
-                                </span>
-
-                                <strong class="payment-amount"
-                                        th:text="${#numbers.formatDecimal(payment.soTien, 0, 'COMMA', 0, 'POINT')} + ' đ'">
-                                </strong>
-
-                            </div>
-
-                        </td>
-
                         <!-- THAO TÁC -->
-                        <td class="text-center">
+                        <td class="text-center text-nowrap">
+                            <button type="button"
+                                    class="btn-history-details"
+                                    data-bs-toggle="modal"
+                                    th:attr="data-bs-target=|#booking-detail-${don.maDp}|"
+                                    title="Xem chi tiết"
+                                    aria-label="Xem chi tiết đơn đặt phòng">
+                                <i class="bi bi-eye"></i>
+                            </button>
 
                             <form th:if="${don.trangThai == 'CHO_XAC_NHAN'}"
                                   th:action="@{/customer/lich-su-dat-phong/huy}"
@@ -232,11 +166,9 @@
                                 </button>
 
                             </form>
-
                             <span th:unless="${don.trangThai == 'CHO_XAC_NHAN'}"
                                   class="history-no-action">
-                                <i class="bi bi-dash-circle"></i>
-                                Không khả dụng
+                                <i class="bi bi-dash"></i>
                             </span>
 
                         </td>
@@ -245,7 +177,7 @@
 
                     <!-- EMPTY STATE -->
                     <tr th:if="${#lists.isEmpty(historyList)}">
-                        <td colspan="12">
+                        <td colspan="7">
 
                             <div class="history-empty-state">
 
@@ -274,6 +206,95 @@
                     </tbody>
                 </table>
 
+            </div>
+
+            <div th:each="don : ${historyList}"
+                 class="modal fade"
+                 th:id="|booking-detail-${don.maDp}|"
+                 tabindex="-1"
+                 aria-hidden="true">
+                <div class="modal-dialog modal-lg modal-dialog-scrollable">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <div>
+                                <h5 class="modal-title">Chi tiết đơn đặt phòng</h5>
+                                <span class="history-code" th:text="${don.maTraCuu}"></span>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+                        <div class="modal-body">
+                            <div class="row g-3 mb-4">
+                                <div class="col-sm-6">
+                                    <div class="history-detail-item">
+                                        <span>Ngày đặt</span>
+                                        <strong th:text="${#dates.format(don.ngayDat, 'dd/MM/yyyy HH:mm')}"></strong>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="history-detail-item">
+                                        <span>Ngày nhận - trả phòng</span>
+                                        <strong th:text="|${#dates.format(don.ngayNhanPhong, 'dd/MM/yyyy')} - ${#dates.format(don.ngayTraPhong, 'dd/MM/yyyy')}|"></strong>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="history-detail-item">
+                                        <span>Tiền phòng</span>
+                                        <strong th:text="${#numbers.formatDecimal(don.tienPhong, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="history-detail-item">
+                                        <span>Tiền dịch vụ</span>
+                                        <strong th:text="${#numbers.formatDecimal(don.tienDichVu, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="history-detail-item">
+                                        <span>Đã thanh toán</span>
+                                        <strong class="history-paid"
+                                                th:text="${#numbers.formatDecimal(don.daThanhToan, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                                    </div>
+                                </div>
+                                <div class="col-sm-6">
+                                    <div class="history-detail-item">
+                                        <span>Còn lại</span>
+                                        <strong class="history-unpaid"
+                                                th:text="${#numbers.formatDecimal(don.conLai, 0, 'COMMA', 0, 'POINT')} + ' đ'"></strong>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <h6 class="history-detail-heading">Lịch sử thanh toán</h6>
+                            <div class="history-payment-empty"
+                                 th:if="${#lists.isEmpty(don.lichSuThanhToan)}">
+                                <i class="bi bi-receipt"></i>
+                                Chưa có giao dịch
+                            </div>
+                            <div th:each="payment : ${don.lichSuThanhToan}"
+                                 class="history-payment-item">
+                                <strong class="payment-type"
+                                        th:text="${payment.loaiThanhToan == 'DAT_COC'
+                                          ? 'Đặt cọc'
+                                          : (payment.loaiThanhToan == 'HOAN_TIEN'
+                                          ? 'Hoàn tiền'
+                                          : 'Thanh toán đủ')}">
+                                </strong>
+                                <span th:if="${payment.ngayThanhToan != null}"
+                                      class="payment-date"
+                                      th:text="${#dates.format(payment.ngayThanhToan, 'dd/MM/yyyy HH:mm')}">
+                                </span>
+                                <span class="payment-method" th:text="${payment.phuongThuc}"></span>
+                                <span th:if="${payment.maGiaoDich != null and !#strings.isEmpty(payment.maGiaoDich)}"
+                                      class="payment-code"
+                                      th:text="'Mã GD: ' + ${payment.maGiaoDich}">
+                                </span>
+                                <strong class="payment-amount"
+                                        th:text="${#numbers.formatDecimal(payment.soTien, 0, 'COMMA', 0, 'POINT')} + ' đ'">
+                                </strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
 
             <!-- CARD FOOTER -->
