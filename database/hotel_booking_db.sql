@@ -303,7 +303,7 @@ CREATE TABLE `loai_phong` (
 
 LOCK TABLES `loai_phong` WRITE;
 /*!40000 ALTER TABLE `loai_phong` DISABLE KEYS */;
-INSERT INTO `loai_phong` VALUES (1,'Standardf','Phong tieu chuan, 1 giuong doi, may lanh, TV',500000.00,2,20.00,'standard.jpg',_binary '\0'),(2,'Deluxe','Phong cao cap, view thanh pho, minibar',800000.00,2,28.00,'deluxe.jpg',_binary '\0'),(3,'Suite','Phong hang sang, co phong khach rieng',1500000.00,4,45.00,'suite.jpg',_binary '\0');
+INSERT INTO `loai_phong` VALUES (1,'Standardf','Phong tieu chuan, 1 giuong doi, may lanh, TV',500000.00,2,20.00,'/images/rooms/BlossomSuite/Room_6%20%287%29a_6129022bde6a6.jpeg',_binary '\0'),(2,'Deluxe','Phong cao cap, view thanh pho, minibar',800000.00,2,28.00,'/images/rooms/SignatureSuites/Room_3%20%285%29a_6129005564f1a.jpeg',_binary '\0'),(3,'Suite','Phong hang sang, co phong khach rieng',1500000.00,4,45.00,'/images/rooms/SkyCornerSuites/Room_1%20%2814%29a_612901bc99234.jpeg',_binary '\0');
 /*!40000 ALTER TABLE `loai_phong` ENABLE KEYS */;
 UNLOCK TABLES;
 

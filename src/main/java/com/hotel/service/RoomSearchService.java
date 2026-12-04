@@ -2,6 +2,7 @@ package com.hotel.service;
 
 import com.hotel.model.PhongTrongDTO;
 import com.hotel.model.Phong;
+import com.hotel.model.LoaiPhong;
 import com.hotel.repository.PhongRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -40,8 +41,31 @@ public class RoomSearchService {
         dto.setSucChua(room.getLoaiPhong().getSucChua());
         dto.setDienTich(room.getLoaiPhong().getDienTich());
         dto.setMoTa(room.getLoaiPhong().getMoTa());
-        dto.setHinhAnh(room.getLoaiPhong().getHinhAnh());
+        dto.setHinhAnh(resolveImagePath(room.getLoaiPhong()));
         return dto;
+    }
+
+    private String resolveImagePath(LoaiPhong roomType) {
+        String imagePath = roomType.getHinhAnh();
+        if (imagePath != null
+                && !imagePath.isBlank()
+                && !isLegacyImageName(imagePath)) {
+            return imagePath;
+        }
+
+        return switch (roomType.getMaLoai()) {
+            case 1 -> "/images/rooms/BlossomSuite/Room_6%20%287%29a_6129022bde6a6.jpeg";
+            case 2 -> "/images/rooms/SignatureSuites/Room_3%20%285%29a_6129005564f1a.jpeg";
+            case 3 -> "/images/rooms/SkyCornerSuites/Room_1%20%2814%29a_612901bc99234.jpeg";
+            case 4 -> "/images/rooms/FamilyPremiumSuites/Room_2%20%2816%29a_612902bdd57f2.jpeg";
+            default -> "/images/rooms/BlossomSuite/Room_6%20%287%29a_6129022bde6a6.jpeg";
+        };
+    }
+
+    private boolean isLegacyImageName(String imagePath) {
+        return imagePath.equalsIgnoreCase("standard.jpg")
+                || imagePath.equalsIgnoreCase("deluxe.jpg")
+                || imagePath.equalsIgnoreCase("suite.jpg");
     }
 
     @Transactional(readOnly = true)
